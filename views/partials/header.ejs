@@ -1,0 +1,147 @@
+<header class="cabecalho">
+  <div class="conteudo-cabecalho">
+    <div class="logo">Nexus Training</div>
+    <div id="areaUsuario">
+      <% if (usuario) { %>
+        <span id="abrirPerfil">👤 Meu Perfil</span>
+      <% } else { %>
+        <a href="/login">Login</a>
+        <a href="/login">Cadastro</a>
+      <% } %>
+    </div>
+  </div>
+</header>
+
+<!-- Pop-up do Perfil -->
+<div id="popupPerfil" class="popup-perfil">
+  <div class="popup-content">
+    <button id="fecharPopupPerfil" class="fechar-popup">X</button>
+    <h2>Meu Perfil</h2>
+    <form id="formPerfil">
+      <label for="nomeUsuario">Nome:</label>
+      <input type="text" id="nomeUsuario" value="<%= usuario ? usuario.nome : '' %>" disabled />
+
+      <label for="emailUsuario">Email:</label>
+      <input type="email" id="emailUsuario" value="<%= usuario ? usuario.email : '' %>" disabled />
+
+      <label for="telefoneUsuario">Telefone:</label>
+      <input type="text" id="telefoneUsuario" value="<%= usuario ? usuario.telefone : '' %>" disabled />
+
+      <label for="generoUsuario">Gênero:</label>
+      <select id="generoUsuario" disabled>
+        <option value="">Selecione</option>
+        <option value="masculino" <%= usuario && usuario.genero === 'masculino' ? 'selected' : '' %>>Masculino</option>
+        <option value="feminino" <%= usuario && usuario.genero === 'feminino' ? 'selected' : '' %>>Feminino</option>
+        <option value="outro" <%= usuario && usuario.genero === 'outro' ? 'selected' : '' %>>Outro</option>
+      </select>
+    </form>
+
+    <!-- Botão Ver Mais -->
+    <a href="/usuario/meu-perfil" id="btnVerMais" class="botao-ver-mais">Ver Mais</a>
+  </div>
+</div>
+
+<script src="/js/header.js"></script>
+
+<style>
+/* ========================
+   Área do usuário
+======================== */
+#areaUsuario span, #areaUsuario a {
+  cursor: pointer;
+  background-color: white;
+  color: #d00000;
+  padding: 0.5rem 1rem;
+  border-radius: 5px;
+  text-decoration: none;
+  margin-left: 0.5rem;
+  font-weight: bold;
+  transition: 0.4s;
+}
+
+#areaUsuario span:hover, #areaUsuario a:hover {
+  background-color: #d00000;
+  color: white;
+  border: solid 1px white;
+  transition: 0.4s;
+}
+
+/* Popup Perfil */
+.popup-perfil {
+  display: none;
+  position: fixed;
+  top: 0; left: 0; width: 100%; height: 100%;
+  background: rgba(0,0,0,0.35);
+  justify-content: center;
+  align-items: center;
+  z-index: 9999;
+  font-family: 'Poppins', sans-serif;
+}
+
+.popup-content {
+  position: relative;
+  background: #fff;
+  padding: 2rem 1.5rem;
+  border-radius: 15px;
+  width: 360px;
+  max-width: 90%;
+  text-align: left;
+  box-shadow: 0 4px 20px rgba(0,0,0,0.2);
+}
+
+.popup-content h2 {
+  text-align: center;
+  color: #d00000;
+  margin-bottom: 1.5rem;
+  font-size: 1.4rem;
+  font-weight: 600;
+}
+
+.fechar-popup {
+  position: absolute;
+  top: 12px;
+  right: 12px;
+  background: transparent;
+  border: none;
+  font-size: 1.2rem;
+  cursor: pointer;
+  color: #d00000;
+  transition: 0.2s;
+}
+
+.fechar-popup:hover {
+  color: #ff5555;
+}
+
+#popupPerfil input,
+#popupPerfil select {
+  width: 100%;
+  padding: 10px 12px;
+  margin-bottom: 15px;
+  border: 1px solid #ccc;
+  border-radius: 10px;
+  font-size: 1rem;
+  font-family: 'Poppins', sans-serif;
+  box-sizing: border-box;
+}
+
+/* Botão Ver Mais */
+.botao-ver-mais {
+  display: block;
+  text-align: center;
+  margin: 10px auto 0;
+  padding: 10px 0;
+  background-color: #d00000;
+  color: white;
+  font-weight: bold;
+  border-radius: 10px;
+  text-decoration: none;
+  transition: all 0.3s;
+}
+
+.botao-ver-mais:hover {
+  background-color: white;
+  color: #d00000;
+  border: 1px solid #d00000;
+}
+</style>
