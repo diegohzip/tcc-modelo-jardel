@@ -1,8 +1,5 @@
-const verificarLogin = (req, res, next) => {
-  if (req.session && req.session.usuario) {
-    return next();
-  }
-  res.status(401).json({ erro: 'Usuário não autenticado.' });
+// middlewares/verificarLogin.js
+module.exports = (req, res, next) => {
+  if (req.session?.usuario) return next();
+  return res.status(401).json({ erro: "Usuário não autenticado." });
 };
-
-module.exports = verificarLogin;

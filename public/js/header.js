@@ -18,59 +18,64 @@ document.addEventListener("DOMContentLoaded", () => {
     popupPerfil.style.display = "none";
   });
 
-  popupPerfil.addEventListener("click", (event) => {
-    if (event.target === popupPerfil) {
-      popupPerfil.style.display = "none";
-    }
+  popupPerfil.addEventListener("click", (e) => {
+    if (e.target === popupPerfil) popupPerfil.style.display = "none";
   });
 
-  // Botão Editar
-  if (btnEditar && btnSalvar) {
-    btnEditar.addEventListener("click", () => {
-      document.querySelectorAll("#formPerfil input, #formPerfil select").forEach(el => el.disabled = false);
-      btnEditar.style.display = "none";
-      btnSalvar.style.display = "inline-block";
-    });
-  }
+  // Habilitar edição
+  btnEditar.addEventListener("click", () => {
+    document.querySelectorAll("#formPerfil input, #formPerfil select").forEach(el => el.disabled = false);
+    btnEditar.style.display = "none";
+    btnSalvar.style.display = "inline-block";
+  });
 
-  // Submeter formulário
-  if (formPerfil) {
-    formPerfil.addEventListener("submit", async (e) => {
-      e.preventDefault();
+  // Salvar alterações via AJAX
+  formPerfil.addEventListener("submit", async (e) => {
+    e.preventDefault();
 
-      const nome = document.getElementById("nomeUsuario").value.trim();
-      const email = document.getElementById("emailUsuario").value.trim();
+    const nome = document.getElementById("nomeUsuario").value.trim();
+    const email = document.getElementById("emailUsuario").value.trim();
+    const telefone = document.getElementById("telefoneUsuario").value.trim();
+    const genero = document.getElementById("generoUsuario").value;
 
-      if (!nome || !email) {
-        alert("Nome e email não podem estar vazios.");
-        return;
-      }
+    if (!nome || !email || !telefone || !genero) {
+      alert("Todos os campos são obrigatórios.");
+      return;
+    }
 
-      try {
-        const response = await fetch('/usuario/atualizar', {
-          method: 'PUT',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({ nome, email }),
-          credentials: 'same-origin'
-        });
+    btnSalvar.disabled = true;
+    btnSalvar.textContent = "Salvando...";
 
-        const result = await response.json();
+    try {
+      const response = await fetch("/usuario/atualizar", {
+        method: "PUT",
+        headers: {
+          "Content-Type": "application/json",
+          "Accept": "application/json"
+        },
+        credentials: "include",
+        body: JSON.stringify({ nome, email, telefone, genero })
+      });
 
-        if (response.ok) {
-          alert('Dados atualizados com sucesso.');
-          document.querySelectorAll("#formPerfil input, #formPerfil select").forEach(el => el.disabled = true);
-          if (btnEditar && btnSalvar) {
-            btnEditar.style.display = "inline-block";
-            btnSalvar.style.display = "none";
-          }
-          popupPerfil.style.display = "none";
-        } else {
-          alert(result.erro || 'Erro ao atualizar dados.');
-        }
-      } catch (error) {
-        console.error('Erro na requisição:', error);
-        alert('Erro na comunicação com o servidor.');
-      }
-    });
-  }
+      // Tenta parsear a resposta JSON
+      const result = await response.json();
+
+      if (!response.ok) throw new Error(result.erro || "Erro ao atualizar os dados.");
+
+      alert("Dados atualizados com sucesso!");
+      
+      // Atualiza inputs e botões
+      document.querySelectorAll("#formPerfil input, #formPerfil select").forEach(el => el.disabled = true);
+      btnEditar.style.display = "inline-block";
+      btnSalvar.style.display = "none";
+      popupPerfil.style.display = "none";
+
+    } catch (err) {
+      console.error("Erro ao atualizar perfil:", err);
+      alert(err.message || "Erro na comunicação com o servidor.");
+    } finally {
+      btnSalvar.disabled = false;
+      btnSalvar.textContent = "Salvar";
+    }
+  });
 });

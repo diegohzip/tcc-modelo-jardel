@@ -17,27 +17,31 @@
   <div class="popup-content">
     <button id="fecharPopupPerfil" class="fechar-popup">X</button>
     <h2>Meu Perfil</h2>
+
     <form id="formPerfil">
       <label for="nomeUsuario">Nome:</label>
-      <input type="text" id="nomeUsuario" value="<%= usuario ? usuario.nome : '' %>" disabled />
+      <input type="text" id="nomeUsuario" name="nome" value="<%= usuario ? usuario.nome : '' %>" disabled />
 
       <label for="emailUsuario">Email:</label>
-      <input type="email" id="emailUsuario" value="<%= usuario ? usuario.email : '' %>" disabled />
+      <input type="email" id="emailUsuario" name="email" value="<%= usuario ? usuario.email : '' %>" disabled />
 
       <label for="telefoneUsuario">Telefone:</label>
-      <input type="text" id="telefoneUsuario" value="<%= usuario ? usuario.telefone : '' %>" disabled />
+      <input type="text" id="telefoneUsuario" name="telefone" value="<%= usuario ? usuario.telefone : '' %>" disabled />
 
       <label for="generoUsuario">Gênero:</label>
-      <select id="generoUsuario" disabled>
+      <select id="generoUsuario" name="genero" disabled>
         <option value="">Selecione</option>
         <option value="masculino" <%= usuario && usuario.genero === 'masculino' ? 'selected' : '' %>>Masculino</option>
         <option value="feminino" <%= usuario && usuario.genero === 'feminino' ? 'selected' : '' %>>Feminino</option>
         <option value="outro" <%= usuario && usuario.genero === 'outro' ? 'selected' : '' %>>Outro</option>
       </select>
-    </form>
 
-    <!-- Botão Ver Mais -->
-    <a href="/usuario/meu-perfil" id="btnVerMais" class="botao-ver-mais">Ver Mais</a>
+      <!-- Botões -->
+      <div class="botoes-perfil">
+        <button type="button" id="btnEditar" class="botao-editar">Editar Informações</button>
+        <button type="submit" id="btnSalvar" class="botao-salvar" style="display:none;">Salvar</button>
+      </div>
+    </form>
   </div>
 </div>
 
@@ -125,23 +129,41 @@
   box-sizing: border-box;
 }
 
-/* Botão Ver Mais */
-.botao-ver-mais {
-  display: block;
-  text-align: center;
-  margin: 10px auto 0;
+.botoes-perfil {
+  display: flex;
+  justify-content: space-between;
+}
+
+.botao-editar,
+.botao-salvar {
+  flex: 1;
+  margin: 5px;
   padding: 10px 0;
-  background-color: #d00000;
+  border: none;
+  border-radius: 10px;
   color: white;
   font-weight: bold;
-  border-radius: 10px;
-  text-decoration: none;
+  cursor: pointer;
   transition: all 0.3s;
 }
 
-.botao-ver-mais:hover {
+.botao-editar {
+  background-color: #d00000;
+}
+
+.botao-editar:hover {
   background-color: white;
   color: #d00000;
   border: 1px solid #d00000;
+}
+
+.botao-salvar {
+  background-color: #009e4f;
+}
+
+.botao-salvar:hover {
+  background-color: white;
+  color: #009e4f;
+  border: 1px solid #009e4f;
 }
 </style>

@@ -262,12 +262,12 @@ calcularIMC.addEventListener("click", () => {
   const imc = (peso / (altura * altura)).toFixed(2);
   let classificacao = "";
 
-  if (imc < 18.5) classificacao = "Abaixo do peso (mediana)";
-  else if (imc < 24.9) classificacao = "Peso normal (boa)";
-  else if (imc < 29.9) classificacao = "Sobrepeso (mediana)";
-  else if (imc < 34.9) classificacao = "Obesidade Grau I (ruim)";
-  else if (imc < 39.9) classificacao = "Obesidade Grau II (ruim)";
-  else classificacao = "Obesidade Grau III (ruim)";
+  if (imc < 18.5) classificacao = "Abaixo do peso - mediana";
+  else if (imc < 24.9) classificacao = "Peso normal - boa";
+  else if (imc < 29.9) classificacao = "Sobrepeso - mediana";
+  else if (imc < 34.9) classificacao = "Obesidade Grau I - ruim";
+  else if (imc < 39.9) classificacao = "Obesidade Grau II - ruim";
+  else classificacao = "Obesidade Grau III - ruim";
 
   resultadoIMC.textContent = `Seu IMC é ${imc} (${classificacao})`;
   resultadoIMC.style.color = "green";

@@ -1,23 +1,32 @@
+// routes/userRoutes.js
 const express = require('express');
 const router = express.Router();
+
 const userController = require('../controllers/userController');
 const verificarLogin = require('../middlewares/verificarLogin');
+// Se você tiver middleware de admin, descomente e ajuste:
+// const verificarAdmin = require('../middlewares/verificarAdmin');
 
-// Rotas de autenticação e sessão
-router.post('/cadastrar', userController.cadastrar); // Cadastro de usuário
-router.post('/login', userController.login);         // Login de usuário
-router.get('/logout', userController.logout);        // Logout
-router.get('/perfil', verificarLogin, userController.perfil); // Perfil (somente logados)
+// -------------------
+// Rotas públicas
+// -------------------
+router.post('/cadastrar', userController.cadastrar);
+router.post('/login', userController.login);
+router.get('/logout', userController.logout);
 
-// Atualização de dados do próprio usuário
+// -------------------
+// Rotas do usuário logado (AJAX / fetch)
+// -------------------
+router.get('/perfil', verificarLogin, userController.perfil);                // retorna dados do usuário
+router.get('/usuario/perfil-json', verificarLogin, userController.perfilJson); // para AJAX
 router.put('/usuario/atualizar', verificarLogin, userController.atualizarDados);
 
+// -------------------
 // Rotas administrativas
-router.get('/usuarios', userController.listarUsuarios);       // Listar todos usuários
-router.put('/usuarios/:id', userController.atualizarUsuario); // Atualizar usuário pelo admin
-router.delete('/usuarios/:id', userController.deletarUsuario); // Deletar usuário pelo admin
-
-
-router.get("/usuario/perfil-json", userController.perfilJson);
+// -------------------
+// Se quiser proteger com middleware admin, adicione verificarAdmin como segundo argumento
+router.get('/usuarios', /*verificarAdmin,*/ userController.listarUsuarios);
+router.put('/usuarios/:id', /*verificarAdmin,*/ userController.atualizarUsuario);
+router.delete('/usuarios/:id', /*verificarAdmin,*/ userController.deletarUsuario);
 
 module.exports = router;

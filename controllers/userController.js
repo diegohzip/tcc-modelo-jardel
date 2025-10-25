@@ -1,9 +1,8 @@
-const bcrypt = require("bcrypt");
-const UsuarioModel = require("../models/usuarioModel");
+// controllers/userController.js
+const bcrypt = require('bcrypt');
+const UsuarioModel = require('../models/usuarioModel');
 
-// ==============================
 // Validação simples de email
-// ==============================
 const validarEmail = (email) => /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email);
 
 // ==============================
@@ -11,28 +10,19 @@ const validarEmail = (email) => /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email);
 // ==============================
 const cadastrar = async (req, res) => {
   try {
-    const { nome, nascimento, email, telefone, genero, senha, redirectTo } = req.body;
+    const { nome, nascimento, email, telefone, genero, senha } = req.body;
 
     if (!nome || !nascimento || !email || !telefone || !genero || !senha) {
-      return res.status(400).render("login", {
-        erro: "Todos os campos são obrigatórios.",
-        ultimaRota: redirectTo || "/",
-      });
+      return res.status(400).json({ erro: 'Todos os campos são obrigatórios.' });
     }
 
     if (!validarEmail(email)) {
-      return res.status(400).render("login", {
-        erro: "Email inválido.",
-        ultimaRota: redirectTo || "/",
-      });
+      return res.status(400).json({ erro: 'Email inválido.' });
     }
 
     const duplicados = await UsuarioModel.buscarDuplicados(nome, email, telefone);
-    if (duplicados.length > 0) {
-      return res.status(409).render("login", {
-        erro: "Nome, email ou telefone já cadastrados.",
-        ultimaRota: redirectTo || "/",
-      });
+    if (duplicados && duplicados.length > 0) {
+      return res.status(409).json({ erro: 'Nome, email ou telefone já cadastrados.' });
     }
 
     const senhaHash = await bcrypt.hash(senha, 10);
@@ -42,25 +32,17 @@ const cadastrar = async (req, res) => {
       email,
       telefone,
       genero,
-      senha: senhaHash,
+      senha: senhaHash
     });
 
-    req.session.usuario = {
-      id: novoUsuario.insertId,
-      nome,
-      email,
-      nascimento,
-      telefone,
-      genero,
-    };
+    const userId = novoUsuario.insertId;
 
-    return res.redirect(redirectTo || "/");
+    req.session.usuario = { id: userId, nome, email, nascimento, telefone, genero };
+
+    return res.json({ sucesso: 'Cadastro realizado com sucesso.', usuario: req.session.usuario });
   } catch (err) {
-    console.error("Erro no cadastro:", err);
-    return res.status(500).render("login", {
-      erro: "Erro interno no servidor.",
-      ultimaRota: req.body.redirectTo || "/",
-    });
+    console.error('Erro no cadastro:', err);
+    return res.status(500).json({ erro: 'Erro interno no servidor.' });
   }
 };
 
@@ -70,21 +52,18 @@ const cadastrar = async (req, res) => {
 const login = async (req, res) => {
   try {
     const { email, senha, redirectTo } = req.body;
-    const usuario = await UsuarioModel.buscarPorEmail(email);
+    if (!email || !senha) {
+      return res.status(400).render('login', { erro: 'Email e senha são obrigatórios.', ultimaRota: redirectTo || '/' });
+    }
 
+    const usuario = await UsuarioModel.buscarPorEmail(email);
     if (!usuario) {
-      return res.status(404).render("login", {
-        erro: "Usuário não encontrado.",
-        ultimaRota: redirectTo || "/",
-      });
+      return res.status(404).render('login', { erro: 'Usuário não encontrado.', ultimaRota: redirectTo || '/' });
     }
 
     const senhaCorreta = await bcrypt.compare(senha, usuario.senha);
     if (!senhaCorreta) {
-      return res.status(401).render("login", {
-        erro: "Senha incorreta.",
-        ultimaRota: redirectTo || "/",
-      });
+      return res.status(401).render('login', { erro: 'Senha incorreta.', ultimaRota: redirectTo || '/' });
     }
 
     req.session.usuario = {
@@ -93,16 +72,13 @@ const login = async (req, res) => {
       email: usuario.email,
       nascimento: usuario.nascimento,
       telefone: usuario.telefone,
-      genero: usuario.genero,
+      genero: usuario.genero
     };
 
-    return res.redirect(redirectTo || "/");
+    return res.redirect(redirectTo || '/');
   } catch (err) {
-    console.error("Erro no login:", err);
-    return res.status(500).render("login", {
-      erro: "Erro interno no login.",
-      ultimaRota: req.body.redirectTo || "/",
-    });
+    console.error('Erro no login:', err);
+    return res.status(500).render('login', { erro: 'Erro interno no login.', ultimaRota: req.body.redirectTo || '/' });
   }
 };
 
@@ -110,7 +86,14 @@ const login = async (req, res) => {
 // Logout
 // ==============================
 const logout = (req, res) => {
-  req.session.destroy(() => res.redirect("/login"));
+  req.session.destroy(err => {
+    if (err) {
+      console.error('Erro ao destruir sessão:', err);
+      return res.status(500).json({ erro: 'Erro ao sair.' });
+    }
+    res.clearCookie('connect.sid', { path: '/' });
+    return res.json({ sucesso: 'Logout realizado com sucesso.' });
+  });
 };
 
 // ==============================
@@ -118,56 +101,45 @@ const logout = (req, res) => {
 // ==============================
 const perfil = async (req, res) => {
   try {
-    if (!req.session.usuario) return res.redirect("/login");
-
-    // Como não existe mais fichas, retornamos apenas array vazio
-    res.render("meuPerfil", { 
-      usuario: req.session.usuario, 
-      fichas: [] 
-    });
+    if (!req.session?.usuario) return res.status(401).json({ erro: 'Não autenticado.' });
+    return res.json({ usuario: req.session.usuario });
   } catch (err) {
-    console.error("Erro ao carregar perfil:", err);
-    res.status(500).render("meuPerfil", { 
-      usuario: req.session.usuario, 
-      fichas: [], 
-      erro: "Erro ao carregar dados do perfil." 
-    });
+    console.error('Erro ao carregar perfil:', err);
+    return res.status(500).json({ erro: 'Erro ao carregar dados do perfil.' });
   }
 };
 
 // ==============================
-// Atualizar dados do usuário logado (rota PUT)
+// Atualizar dados do usuário logado (via AJAX)
 // ==============================
 const atualizarDados = async (req, res) => {
   try {
     const usuarioSessao = req.session.usuario;
-    if (!usuarioSessao) return res.status(401).json({ erro: "Não autenticado" });
+    if (!usuarioSessao) return res.status(401).json({ erro: 'Não autenticado.' });
 
     const { nome, email, telefone, genero } = req.body;
 
-    if (!nome || !email || !telefone || !genero)
-      return res.status(400).json({ erro: "Todos os campos são obrigatórios" });
+    if (!nome || !email || !telefone || !genero) {
+      return res.status(400).json({ erro: 'Todos os campos são obrigatórios.' });
+    }
 
-    if (!validarEmail(email))
-      return res.status(400).json({ erro: "Email inválido" });
+    if (!validarEmail(email)) {
+      return res.status(400).json({ erro: 'Email inválido.' });
+    }
 
     const duplicado = await UsuarioModel.buscarDuplicadosEmail(email, usuarioSessao.id);
-    if (duplicado.length > 0)
-      return res.status(409).json({ erro: "Email já em uso" });
+    if (duplicado && duplicado.length > 0) {
+      return res.status(409).json({ erro: 'Email já em uso.' });
+    }
 
     await UsuarioModel.atualizar(usuarioSessao.id, nome, email, telefone, genero);
 
-    // Atualizar sessão
-    usuarioSessao.nome = nome;
-    usuarioSessao.email = email;
-    usuarioSessao.telefone = telefone;
-    usuarioSessao.genero = genero;
+    req.session.usuario = { ...usuarioSessao, nome, email, telefone, genero };
 
-    return res.json({ sucesso: "Dados atualizados com sucesso" });
-
+    return res.json({ sucesso: 'Dados atualizados com sucesso.', usuario: req.session.usuario });
   } catch (err) {
-    console.error("Erro ao atualizar dados:", err);
-    return res.status(500).json({ erro: "Erro interno ao atualizar dados" });
+    console.error('Erro ao atualizar dados:', err);
+    return res.status(500).json({ erro: 'Erro interno ao atualizar dados.' });
   }
 };
 
@@ -179,8 +151,8 @@ const listarUsuarios = async (req, res) => {
     const usuarios = await UsuarioModel.listarTodos();
     return res.json(usuarios);
   } catch (err) {
-    console.error("Erro ao listar usuários:", err);
-    return res.status(500).json({ erro: "Erro ao buscar usuários" });
+    console.error('Erro ao listar usuários:', err);
+    return res.status(500).json({ erro: 'Erro ao buscar usuários.' });
   }
 };
 
@@ -192,17 +164,20 @@ const atualizarUsuario = async (req, res) => {
     const { id } = req.params;
     const { nome, email, telefone, genero } = req.body;
 
-    if (!nome || !email || !telefone || !genero || !validarEmail(email))
-      return res.status(400).json({ erro: "Dados inválidos" });
+    if (!nome || !email || !telefone || !genero || !validarEmail(email)) {
+      return res.status(400).json({ erro: 'Dados inválidos.' });
+    }
 
     const duplicado = await UsuarioModel.buscarDuplicadosEmail(email, id);
-    if (duplicado.length > 0) return res.status(409).json({ erro: "Email já em uso" });
+    if (duplicado && duplicado.length > 0) {
+      return res.status(409).json({ erro: 'Email já em uso.' });
+    }
 
     await UsuarioModel.atualizar(id, nome, email, telefone, genero);
-    return res.json({ sucesso: "Usuário atualizado com sucesso." });
+    return res.json({ sucesso: 'Usuário atualizado com sucesso.' });
   } catch (err) {
-    console.error("Erro ao atualizar usuário:", err);
-    return res.status(500).json({ erro: "Erro interno ao atualizar usuário" });
+    console.error('Erro ao atualizar usuário (admin):', err);
+    return res.status(500).json({ erro: 'Erro interno ao atualizar usuário.' });
   }
 };
 
@@ -213,23 +188,25 @@ const deletarUsuario = async (req, res) => {
   try {
     const { id } = req.params;
     await UsuarioModel.deletar(id);
-    return res.json({ sucesso: "Usuário deletado com sucesso." });
+    return res.json({ sucesso: 'Usuário deletado com sucesso.' });
   } catch (err) {
-    console.error("Erro ao deletar usuário:", err);
-    return res.status(500).json({ erro: "Erro interno ao deletar usuário" });
+    console.error('Erro ao deletar usuário (admin):', err);
+    return res.status(500).json({ erro: 'Erro interno ao deletar usuário.' });
   }
 };
 
 // ==============================
-// Perfil JSON (para AJAX)
+// Perfil JSON (AJAX)
 // ==============================
 const perfilJson = async (req, res) => {
-  if (!req.session.usuario) return res.status(401).json({ erro: "Não autenticado." });
+  try {
+    if (!req.session?.usuario) return res.status(401).json({ erro: 'Não autenticado.' });
 
-  res.json({
-    usuario: req.session.usuario,
-    fichas: [] // como não existe mais fichas
-  });
+    return res.json({ usuario: req.session.usuario });
+  } catch (err) {
+    console.error('Erro perfilJson:', err);
+    return res.status(500).json({ erro: 'Erro interno.' });
+  }
 };
 
 module.exports = {
@@ -241,5 +218,5 @@ module.exports = {
   listarUsuarios,
   atualizarUsuario,
   deletarUsuario,
-  perfilJson,
+  perfilJson
 };

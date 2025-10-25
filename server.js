@@ -40,3 +40,9 @@ app.use('/usuarios', userRoutes);  // rotas de usuários
 app.listen(PORT, () => {
   console.log(`Servidor rodando em http://localhost:${PORT}`);
 });
+
+// midleware JSON
+
+app.use(express.json());
+app.use(express.urlencoded({ extended: true }));
+
